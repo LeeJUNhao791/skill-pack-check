@@ -1,11 +1,13 @@
 import json
 import os
 from pathlib import Path
+import runpy
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -120,6 +122,42 @@ class CheckTests(unittest.TestCase):
             code, report = self.run_check(root)
             self.assertEqual(code, 2)
             self.assertIn('INPUT_INVALID', self.codes(report))
+
+    def test_non_regular_markdown_is_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            self.make_skill(root)
+            (root / 'notes.md').write_text('Not a regular file in this test.', encoding='utf-8')
+            original_is_file = Path.is_file
+            checker = runpy.run_path(str(CLI))['check']
+            with patch.object(Path, 'is_file', lambda path: path.name != 'notes.md'
+                              and original_is_file(path)):
+                report, code = checker(root)
+            self.assertEqual(code, 1)
+            self.assertIn('NOT_FILE', self.codes(report))
+
+    @unittest.skipUnless(hasattr(os, 'mkfifo'), 'POSIX FIFO creation is unavailable on Windows')
+    def test_fifo_markdown_is_rejected_without_reading(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            self.make_skill(root)
+            os.mkfifo(root / 'notes.md')
+            result = subprocess.run([sys.executable, str(CLI), str(root)],
+                                    text=True, capture_output=True, timeout=5)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            report = json.loads(result.stdout)
+            self.assertIn('NOT_FILE', self.codes(report))
+            self.assertEqual(report['issues'][0]['source'], 'notes.md')
+
+    @unittest.skipUnless(hasattr(os, 'mkfifo'), 'POSIX FIFO creation is unavailable on Windows')
+    def test_fifo_entrypoint_is_rejected_without_reading(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            os.mkfifo(root / 'SKILL.md')
+            result = subprocess.run([sys.executable, str(CLI), str(root)],
+                                    text=True, capture_output=True, timeout=5)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn('INPUT_INVALID', self.codes(json.loads(result.stdout)))
 
     def test_skill_entrypoint_must_not_be_a_symlink(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -185,6 +185,10 @@ def check(path):
                         continue
                     if name not in files or candidate.suffix.lower() != '.md':
                         continue
+                    if not candidate.is_file():
+                        add(report, 'issues', 'NOT_FILE', source,
+                            detail='Only regular Markdown files can be read.')
+                        continue
                     try:
                         lines = candidate.read_text(encoding='utf-8-sig').splitlines()
                     except (OSError, UnicodeError):

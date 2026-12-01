@@ -2,7 +2,8 @@
 
 The selected directory is the whole package. No copy or install is performed.
 SKILL.md must be a regular non-symlink file with that exact filename casing.
-Every regular Markdown file within it is scanned. External symlinks/junctions fail;
+Every regular Markdown file within it is scanned. Special Markdown entries such
+as POSIX FIFOs are rejected as NOT_FILE without reading. External symlinks/junctions fail;
 symlinks and Windows reparse points are never traversed. No script is executed,
 imported or parsed. Filesystem access may use a network-backed mount supplied by
 the user, but the checker never fetches remote links.
