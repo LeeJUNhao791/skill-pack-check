@@ -10,7 +10,7 @@ installs, executes referenced commands, or makes network requests. A package is
 self-contained only within the explicitly inspected syntax; this is not a security
 review or a guarantee that the skill will work in any host.
 
-The checker reads SKILL.md frontmatter, requiring nonempty name and description.
+The checker reads a regular non-symlink SKILL.md, requiring nonempty name and description.
 The supported YAML-shaped subset is flat single-line key/value strings, with
 optional simple surrounding quotes. Nested data, block scalars, escapes, anchors,
 tags, collections and duplicate keys are rejected as unsupported/invalid. This
@@ -18,7 +18,7 @@ is deliberately not a general YAML parser.
 
 It scans regular .md files within the selected directory for inline Markdown
 links/images, reference definitions, and single-backtick path-only inline code
-starting ./, ../, scripts/, references/ or assets/. Links resolve relative to the
+starting ./, ../, scripts/, references/ or assets/ and containing no whitespace. Links resolve relative to the
 containing Markdown file; inline paths resolve from the skill root. Whitespace in
 angle-bracket destinations and percent-encoded spaces are supported. Fragment
 and query suffixes are ignored for file existence; headings are not validated.
