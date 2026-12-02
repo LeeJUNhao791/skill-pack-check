@@ -79,3 +79,5 @@ python skills/skill-pack-check/scripts/check.py skills/skill-pack-check
 ## 下载预发布版
 
 [源码包、独立技能包下载说明与 EdgeEval 试用案例](docs/public-preview.md)。
+
+[可复现技能包案例：缺失文件与代码块未检查边界](docs/case-study.zh-CN.md)。
