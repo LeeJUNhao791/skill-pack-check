@@ -79,3 +79,5 @@ Unit tests cover standalone-copy containment, repository-shared sibling failures
 ## Downloadable preview
 
 [Source/skill ZIP instructions and EdgeEval case study](docs/public-preview.md).
+
+[Reproducible skill package case study: missing files and unchecked code blocks](docs/case-study.md).
