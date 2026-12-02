@@ -96,3 +96,7 @@ Python 3.11 and 3.13. A configured workflow is not evidence of a completed CI ru
 
 See [contributing](CONTRIBUTING.md), [security reporting](SECURITY.md),
 [code of conduct](CODE_OF_CONDUCT.md) and the [MIT license](LICENSE).
+
+## Downloadable preview
+
+See [source/skill ZIP instructions and the EdgeEval case study](docs/public-preview.md).
