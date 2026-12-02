@@ -1,19 +1,24 @@
+[English](README.md) · [简体中文](README.zh-CN.md)
+
 # Skill Pack Check
+
+[![CI](https://img.shields.io/github/actions/workflow/status/LeeJUNhao791/skill-pack-check/test.yml?branch=main&label=CI)](https://github.com/LeeJUNhao791/skill-pack-check/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/skill-pack-check?include_prereleases&label=Release)](https://github.com/LeeJUNhao791/skill-pack-check/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **Will this skill still have its files when copied on its own?**
 
-A small, read-only Python 3.11+ checker for one skill directory. No third-party
-dependencies. It checks required metadata and a documented subset of local file
-references against the selected package boundary.
+A small, read-only **Python 3.11+** checker for one skill directory using only the standard library (no third-party dependencies). It inspects required metadata and a documented subset of local file references against the selected package boundary so you catch sibling-repository dependencies and missing scripts before copying or sharing a skill.
 
-**把这个 skill 单独复制出去，引用的文件还在吗？**
+> [!IMPORTANT]
+> **Static package-boundary check only — not a security certification.**
+> Skill Pack Check never executes referenced commands or scripts, never parses script imports, never fetches remote URLs, and never installs or modifies files. A clear exit (`0`) is limited strictly to the documented Markdown and frontmatter subset; not-checked items may still remain.
 
-这是一个只读的技能包可移植性检查工具，使用 Python 3.11+ 标准库。它检查基础
-元数据和明确支持的文件引用，帮助发现依赖仓库外部文件、漏带脚本等问题。
+![Skill Pack Check PASS vs FAIL CLI demo](docs/assets/skill-pack-check-demo.svg)
 
-## Quick start / 快速开始
+## Quick start
 
-From this repository / 在仓库目录执行：
+Run from this repository root:
 
 ```sh
 python skills/skill-pack-check/scripts/check.py skills/skill-pack-check
@@ -21,82 +26,56 @@ python skills/skill-pack-check/scripts/check.py tests/fixtures/shared/skill --fo
 python -m unittest discover -s tests -v
 ```
 
-The first command checks the bundled skill itself and should exit 0. The second
-intentionally exits 1: the fixture links to a sibling directory that would not be
-copied with the skill. The sibling file exists in the repository; that does not
-make the skill self-contained.
+- **Expected PASS (`exit 0`)**: the first command checks the bundled `skills/skill-pack-check` package itself and emits JSON with `"status": "clear_within_scope"` and `"issues": []` (while reporting fenced code blocks under `"not_checked"`).
+- **Expected FAIL (`exit 1`)**: the second command intentionally fails (`OUTSIDE_PACKAGE` at `SKILL.md` line 6) because the fixture links to `../references/guide.md` in a sibling directory. Even though that sibling file exists in the repository, it would not travel when copying the skill directory alone.
+- **For your own skill**: replace the positional `skill_root` directory argument and quote paths containing spaces. Output defaults to JSON (`--format json`); pass `--format markdown` for a Markdown table report. Reports go to `stdout` so shell redirection can save them outside the checked directory without mutating the target package.
 
-第一条命令检查自带的 skill，预期退出码为 0。第二条是故意失败的示例：引用文件
-虽然在原仓库里，但不在这个 skill 的目录内，单独复制后就不再属于技能包。
+## What it checks
 
-For your own package, replace the final directory argument. Quote paths containing
-spaces. JSON is the default; use the format option above for Markdown. Reports go
-to stdout; shell redirection can save them to a file outside the checked directory.
-
-检查其他技能包时替换目录参数；路径有空格时加引号。默认输出 JSON，也可输出
-Markdown。报告输出到终端，需要保存时可重定向到被检查目录以外的位置。
-
-## What it checks / 检查范围
-
-| Check | Behavior / 行为 |
+| Surface | Checked behavior |
 | --- | --- |
-| SKILL.md | Required regular file, nonempty name/description; bounded flat string frontmatter / 必须是普通文件，要求名称和描述，支持有限的扁平字符串元数据 |
-| Local links and images | Existence and resolved package containment / 本地链接与图片的文件存在性、解析后是否仍在技能包内 |
-| Inline paths | Single-backtick, no whitespace, prefixes ./, ../, scripts/, references/, assets/ / 单反引号内无空格且带上述前缀的路径 |
-| Copy boundary | Absolute paths, sibling dependencies, symlink/junction escapes / 绝对路径、兄弟目录依赖、符号链接及目录联接越界 |
-| Not checked | Remote links, variables, fenced commands, unsupported syntax / 远程链接、变量、代码块命令及不支持的语法 |
+| `SKILL.md` entrypoint | Must exist as a regular, non-symlink file with exact `SKILL.md` casing; nonempty `name` and `description` in bounded flat single-line string frontmatter |
+| Regular `.md` files | Every regular Markdown file inside `skill_root` is scanned; special entries (such as POSIX FIFOs) are rejected as `NOT_FILE` without reading |
+| Local links, images & definitions | Inline Markdown links/images and `[label]: dest` definitions checked for existence and resolved containment inside `skill_root` |
+| Inline paths | Single-backtick inline code with no whitespace and prefix `./`, `../`, `scripts/`, `references/`, or `assets/` checked relative to `skill_root` |
+| Copy boundary & links | Rejects absolute paths (including Windows drive paths on all OSes), parent escapes, symlink escapes, and Windows junction escapes; symlinks and Windows reparse points are never traversed (`SYMLINK_NOT_FOLLOWED`) |
+| Not checked (listed explicitly) | `REMOTE_LINK`, `ANCHOR_ONLY`, `DYNAMIC_PATH` (`$`, `%`, `{{`, `}}`, `~`, `*`, `?`), `FENCED_CODE`, non-path `INLINE_CODE`, `MARKDOWN_SYNTAX`, `SYMLINK_NOT_FOLLOWED` |
 
-Markdown links are relative to the containing Markdown file; inline paths are
-relative to the skill root. Angle brackets support spaces in link destinations.
-URL fragments and query suffixes are removed for file checks; anchors are not
-validated. The full extraction grammar, issue codes and report fields are in the
-[scope reference](skills/skill-pack-check/references/scope.md).
+### Path resolution & output contract
 
-Markdown 链接相对于所在文档，行内路径相对于技能包根目录。链接目标可用尖括号
-包住含空格路径；检查文件时忽略片段与查询部分，不检查标题锚点。完整规则和结果
-字段见上方范围说明。
+- **Relative resolution**: Markdown links and reference definitions resolve relative to their containing `.md` file; supported inline-code paths resolve relative to `skill_root`.
+- **Spaces, encoding & fragments**: `<...>` angle-bracket destinations and percent-encoded tokens support spaces; URL `#fragment` and `?query` suffixes are stripped before file existence checks (heading anchors are not validated).
+- **Deterministic output**: reports sort `issues` and `not_checked` entries stably and omit timestamps or absolute root paths. See [skills/skill-pack-check/references/scope.md](skills/skill-pack-check/references/scope.md) for the exact grammar, issue codes, and JSON fields (`schema_version`, `status`, `scope`, `metadata`, `checked_references`, `issues`, `not_checked`).
 
-| Exit | Meaning / 含义 |
-| --- | --- |
-| 0 | No errors detected within supported scope; not-checked items may remain / 支持范围内未发现错误，仍可能有未检查项 |
-| 1 | Metadata or portability findings / 元数据或可移植性问题 |
-| 2 | Invalid/unreadable input or CLI usage error / 输入无效、不可读或参数错误 |
+| Exit code | Status | Meaning |
+| --- | --- | --- |
+| `0` | `clear_within_scope` | No errors detected within the supported scope; `not_checked` items may remain |
+| `1` | `findings` | Metadata or portability findings detected (`METADATA_*`, `ABSOLUTE_PATH`, `OUTSIDE_PACKAGE`, `MISSING_FILE`, `NOT_FILE`) |
+| `2` | `input_error` | Invalid or unreadable `skill_root` / `SKILL.md` (`INPUT_INVALID`, `READ_ERROR`) or CLI usage error on `stderr` |
 
-## Use as a skill / 作为 skill 使用
+## Use as a portable agent skill
 
-The entire [skills/skill-pack-check](skills/skill-pack-check) directory is the
-self-contained distributable: SKILL.md, scripts/check.py, references/scope.md and LICENSE.
-You can copy that directory to a host's skill location according to that host's
-instructions. The helper does not install anything or modify host settings.
+The entire [`skills/skill-pack-check`](skills/skill-pack-check) directory is self-contained (`SKILL.md`, `scripts/check.py`, `references/scope.md`, and `LICENSE`). Copy that folder to your agent host's skills location according to that host's instructions. The tool never installs packages or modifies host settings.
 
-分发时复制整个上述目录，其中包含说明、检查脚本和范围文档。具体技能目录请遵循
-使用端的说明。此工具不会自动安装，也不会修改宿主设置。
+## Limits & non-claims
 
-## Limits / 限制
+- **Not a security certification or runtime proof**: does not validate that a skill is safe to execute or will load in every host.
+- **Bounded frontmatter & Markdown subsets**: valid broader YAML (block scalars, indentation, collections, tags, anchors, escapes, implicit scalars) may be rejected by the flat single-line string subset; full CommonMark, HTML links, plain-prose paths, reference-style usages without definitions, and script imports are outside scope.
+- **No execution or remote fetching**: referenced shell commands and scripts are never executed, imported, or parsed, and remote destinations are never fetched. Filesystem reads still use the filesystem you supply (which may itself be a mounted network share).
 
-This is **not a security certification**, a general YAML/CommonMark parser, a full
-dependency inventory, or runtime proof. Valid broader YAML may be rejected by the
-bounded metadata subset. Shell commands and scripts are never executed or parsed;
-script imports, HTML links, plain-prose paths and some Markdown constructs are
-outside scope. Remote destinations are not fetched. Filesystem access still uses
-the supplied filesystem (which may itself be a mounted network share).
+## Development, CI & community
 
-这**不是安全认证**，也不是通用 YAML/Markdown 解析器、完整依赖分析或运行验证。
-完整 YAML 的某些合法写法会被有限语法拒绝；脚本导入、HTML 链接、普通正文路径等
-不在范围内。不会执行技能里的命令或脚本，也不会下载远程链接。文件读取使用你
-指定的文件系统；若它本身是网络挂载，底层文件系统仍可能联网。
+```sh
+python -m unittest discover -s tests -v
+python skills/skill-pack-check/scripts/check.py skills/skill-pack-check
+```
 
-Tests cover standalone-copy behavior, missing scripts, sibling dependencies,
-spaces/fragments, bounded metadata, deterministic output, symlinks and Windows
-junctions. [CI](.github/workflows/test.yml) is configured for Windows/Linux on
-Python 3.11 and 3.13. A configured workflow is not evidence of a completed CI run.
+Unit tests cover standalone-copy containment, repository-shared sibling failures, missing scripts, spaces/fragments, bounded metadata failures, deterministic JSON/Markdown output, special Markdown file rejection, symlinks, and Windows junctions (with OS-conditional skips when FIFO or junction/symlink creation is unavailable). [CI](.github/workflows/test.yml) is configured for `ubuntu-latest` and `windows-latest` on Python 3.11 and 3.13; **a configured workflow is not evidence of a completed CI run**.
 
-测试覆盖独立复制、丢失脚本、兄弟目录依赖、空格与片段、元数据、输出确定性、
-符号链接和 Windows 目录联接。CI 配置覆盖 Windows/Linux；配置存在不代表远程已执行。
-
-See [contributing](CONTRIBUTING.md), [security reporting](SECURITY.md),
-[code of conduct](CODE_OF_CONDUCT.md) and the [MIT license](LICENSE).
+- Specification & plan: [docs/spec.md](docs/spec.md) · [docs/plan.md](docs/plan.md)
+- Release history: [CHANGELOG.md](CHANGELOG.md)
+- Community & policy: [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [LICENSE](LICENSE)
 
 ## Downloadable preview
 
-See [source/skill ZIP instructions and the EdgeEval case study](docs/public-preview.md).
+[Source/skill ZIP instructions and EdgeEval case study](docs/public-preview.md).
