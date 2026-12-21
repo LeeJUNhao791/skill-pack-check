@@ -16,6 +16,10 @@
 
 ![Skill Pack Check 通过与失败对比演示](docs/assets/skill-pack-check-demo.svg)
 
+![skill-pack-check 15 秒离线 CLI 演示：检出 OUTSIDE_PACKAGE 与 MISSING_FILE（退出码 1）、自检通过并在 not_checked 列出 FENCED_CODE（退出码 0）及拒绝无效输入目录（退出码 2）](docs/assets/skill-pack-check-demo.gif)
+
+*编辑后的 15 秒终端回放，渲染自内置夹具（`tests/fixtures/shared/skill`、`tests/fixtures/missing`、`skills/skill-pack-check`、`tests/fixtures/nonexistent`）上的真实离线 CLI 输出（仅静态包边界检查）。详见[脱敏完整输出](docs/assets/skill-pack-check-demo-transcript.txt)与[渲染脚本](docs/assets/render_demo.py)。*
+
 ## 快速开始
 
 在仓库根目录运行：

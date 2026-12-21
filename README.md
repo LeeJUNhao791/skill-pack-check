@@ -16,6 +16,10 @@ A small, read-only **Python 3.11+** checker for one skill directory using only t
 
 ![Skill Pack Check PASS vs FAIL CLI demo](docs/assets/skill-pack-check-demo.svg)
 
+![15-second offline CLI replay of skill-pack-check flagging OUTSIDE_PACKAGE and MISSING_FILE (exit 1), passing self-check with FENCED_CODE listed in not_checked (exit 0), and rejecting invalid input (exit 2)](docs/assets/skill-pack-check-demo.gif)
+
+*15-second edited replay of actual CLI output on bundled fixtures (`tests/fixtures/shared/skill`, `tests/fixtures/missing`, `skills/skill-pack-check`, `tests/fixtures/nonexistent`; static boundary check only). See the [sanitized transcript](docs/assets/skill-pack-check-demo-transcript.txt) and [renderer script](docs/assets/render_demo.py).*
+
 ## Quick start
 
 Run from this repository root:

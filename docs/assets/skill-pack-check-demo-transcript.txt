@@ -1,0 +1,94 @@
+# skill-pack-check — Offline CLI Execution Transcript
+# Provenance: Executed locally via `python -B skills/skill-pack-check/scripts/check.py` (Python 3.11.4 stdlib) against bundled skill and tests/fixtures/.
+# Boundary: Read-only static Markdown and frontmatter boundary check only (not a security certification).
+# Redactions: Host-specific paths (if any) redacted; only repository-relative paths emitted.
+
+=== 1/4 Shared sibling escape (Markdown format) ===
+$ python -B skills/skill-pack-check/scripts/check.py tests/fixtures/shared/skill --format markdown
+# Skill Pack Check
+
+Status: **findings**
+
+Static package-boundary checks only; not a security certification. No referenced commands/scripts, URL fetching, or installation are performed. Full YAML, CommonMark, shell parsing and transitive script dependencies are not checked.
+
+Checked file references: 1
+
+## Findings
+
+| Code | Source | Line | Target | Detail |
+| --- | --- | --- | --- | --- |
+| OUTSIDE_PACKAGE | SKILL.md | 6 | ../references/guide.md | Resolved target is outside the copied skill boundary. |
+
+## Not checked
+
+None.
+[exit_code=1]
+
+=== 2/4 Missing referenced file (JSON format) ===
+$ python -B skills/skill-pack-check/scripts/check.py tests/fixtures/missing
+{
+  "schema_version": 1,
+  "status": "findings",
+  "scope": "Static package-boundary checks only; not a security certification. No referenced commands/scripts, URL fetching, or installation are performed. Full YAML, CommonMark, shell parsing and transitive script dependencies are not checked.",
+  "metadata": {
+    "name": "missing",
+    "description": "Missing helper fixture"
+  },
+  "checked_references": 1,
+  "issues": [
+    {
+      "code": "MISSING_FILE",
+      "source": "SKILL.md",
+      "line": 6,
+      "target": "scripts/absent.py",
+      "detail": "Referenced file does not exist inside this skill."
+    }
+  ],
+  "not_checked": []
+}
+[exit_code=1]
+
+=== 3/4 Self-contained bundled skill check (JSON format) ===
+$ python -B skills/skill-pack-check/scripts/check.py skills/skill-pack-check
+{
+  "schema_version": 1,
+  "status": "clear_within_scope",
+  "scope": "Static package-boundary checks only; not a security certification. No referenced commands/scripts, URL fetching, or installation are performed. Full YAML, CommonMark, shell parsing and transitive script dependencies are not checked.",
+  "metadata": {
+    "name": "skill-pack-check",
+    "description": "Check one skill directory for metadata and local references that will break when copied alone."
+  },
+  "checked_references": 2,
+  "issues": [],
+  "not_checked": [
+    {
+      "code": "FENCED_CODE",
+      "source": "SKILL.md",
+      "line": 23,
+      "target": "",
+      "detail": "Code blocks are not interpreted as shell or dependencies."
+    }
+  ]
+}
+[exit_code=0]
+
+=== 4/4 Invalid / nonexistent input directory ===
+$ python -B skills/skill-pack-check/scripts/check.py tests/fixtures/nonexistent
+{
+  "schema_version": 1,
+  "status": "input_error",
+  "scope": "Static package-boundary checks only; not a security certification. No referenced commands/scripts, URL fetching, or installation are performed. Full YAML, CommonMark, shell parsing and transitive script dependencies are not checked.",
+  "metadata": {},
+  "checked_references": 0,
+  "issues": [
+    {
+      "code": "INPUT_INVALID",
+      "source": "SKILL.md",
+      "line": 0,
+      "target": "",
+      "detail": "Input must contain a regular, non-symlink SKILL.md file."
+    }
+  ],
+  "not_checked": []
+}
+[exit_code=2]
