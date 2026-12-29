@@ -3,7 +3,7 @@
 # Skill Pack Check
 
 [![CI](https://img.shields.io/github/actions/workflow/status/LeeJUNhao791/skill-pack-check/test.yml?branch=main&label=CI)](https://github.com/LeeJUNhao791/skill-pack-check/actions/workflows/test.yml)
-[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/skill-pack-check?include_prereleases&label=Release)](https://github.com/LeeJUNhao791/skill-pack-check/releases)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/skill-pack-check?label=Release)](https://github.com/LeeJUNhao791/skill-pack-check/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **Will this skill still have its files when copied on its own?**
@@ -80,7 +80,7 @@ Unit tests cover standalone-copy containment, repository-shared sibling failures
 - Release history: [CHANGELOG.md](CHANGELOG.md)
 - Community & policy: [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [LICENSE](LICENSE)
 
-## Downloadable preview
+## Downloadable release
 
 [Source/skill ZIP instructions and EdgeEval case study](docs/public-preview.md).
 

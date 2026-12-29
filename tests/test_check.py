@@ -25,6 +25,12 @@ class CheckTests(unittest.TestCase):
     def codes(self, report):
         return {item['code'] for item in report['issues']}
 
+    def test_version_flag(self):
+        result = subprocess.run([sys.executable, str(CLI), '--version'],
+                                text=True, capture_output=True)
+        self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
+                         (0, 'skill-pack-check 0.1.0', ''))
+
     def test_contained_copy(self):
         with tempfile.TemporaryDirectory() as folder:
             copied = Path(folder) / 'skill'

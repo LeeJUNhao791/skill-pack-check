@@ -12,6 +12,8 @@ import sys
 from urllib.parse import unquote
 
 
+__version__ = '0.1.0'
+
 SCOPE = ('Static package-boundary checks only; not a security certification. '
          'No referenced commands/scripts, URL fetching, or installation are performed. '
          'Full YAML, CommonMark, shell parsing and transitive script dependencies '
@@ -229,6 +231,7 @@ def render_markdown(report):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=SCOPE)
+    parser.add_argument('--version', action='version', version=f'skill-pack-check {__version__}')
     parser.add_argument('skill_root', help='The one directory that would be copied.')
     parser.add_argument('--format', choices=('json', 'markdown'), default='json')
     args = parser.parse_args(argv)

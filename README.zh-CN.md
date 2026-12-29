@@ -3,7 +3,7 @@
 # Skill Pack Check
 
 [![CI](https://img.shields.io/github/actions/workflow/status/LeeJUNhao791/skill-pack-check/test.yml?branch=main&label=CI)](https://github.com/LeeJUNhao791/skill-pack-check/actions/workflows/test.yml)
-[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/skill-pack-check?include_prereleases&label=Release)](https://github.com/LeeJUNhao791/skill-pack-check/releases)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/skill-pack-check?label=Release)](https://github.com/LeeJUNhao791/skill-pack-check/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **把这个 skill 单独复制出去，引用的文件还在吗？**
@@ -80,7 +80,7 @@ python skills/skill-pack-check/scripts/check.py skills/skill-pack-check
 - 变更记录：[CHANGELOG.md](CHANGELOG.md)
 - 社区与安全：[CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [LICENSE](LICENSE)
 
-## 下载预发布版
+## 下载发布版
 
 [源码包、独立技能包下载说明与 EdgeEval 试用案例](docs/public-preview.md)。
 

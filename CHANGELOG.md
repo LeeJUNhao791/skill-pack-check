@@ -1,9 +1,16 @@
 # Changelog
 
 All notable changes to Skill Pack Check are documented in this file.
-Published source previews are listed below; Unreleased entries describe newer repository changes.
+Published releases and earlier source previews are listed below; Unreleased entries describe newer repository changes.
 
 ## Unreleased
+
+## [0.1.0] - 2026-12-29
+
+- Promoted Skill Pack Check from `v0.1.0-preview.2` to stable `v0.1.0` with all static package-boundary limits and explicit `not_checked` reporting preserved.
+- Added CLI `--version` flag (`skill-pack-check 0.1.0`) to `skills/skill-pack-check/scripts/check.py` with regression coverage in `tests/test_check.py`.
+- Consolidated post-preview updates: 15-second offline CLI demo GIF ([docs/assets/skill-pack-check-demo.gif](docs/assets/skill-pack-check-demo.gif)), sanitized transcript ([docs/assets/skill-pack-check-demo-transcript.txt](docs/assets/skill-pack-check-demo-transcript.txt)), and dynamic host-path redaction in `docs/assets/render_demo.py`.
+- Updated Release badges to `/releases/latest` (stable) in `README.md` and `README.zh-CN.md`, and updated source/skill archive instructions in [docs/public-preview.md](docs/public-preview.md) for `v0.1.0`.
 
 ## v0.1.0-preview.2 - 2026-12-04
 
